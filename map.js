@@ -1,121 +1,123 @@
  
-(() => {
-  "use strict";
+/*
+ * JANUS Geographic Intelligence Engine
+ * Version 1.0.0
+ *
+ * Geographic validation, map rendering and location summaries.
+ * Only records with valid numeric coordinates are mapped.
+ */
+
+window.JANUS_Map = (() => {
 
   let mapInstance = null;
   let markerLayer = null;
 
-  function validateCoordinates(latitude, longitude) {
+  const CONFIG = window.JANUS_Config || {};
+
+  function validateCoordinates(record = {}) {
+
+    const latitude = record.latitude;
+    const longitude = record.longitude;
+
     if (
-      latitude === null || latitude === "" ||
-      longitude === null || longitude === ""
+      latitude === null ||
+      latitude === undefined ||
+      longitude === null ||
+      longitude === undefined ||
+      latitude === "" ||
+      longitude === ""
     ) {
       return false;
     }
 
-    const lat = Number(latitude);
-    const lon = Number(longitude);
-
     return (
-      Number.isFinite(lat) &&
-      Number.isFinite(lon) &&
-      lat >= -90 &&
-      lat <= 90 &&
-      lon >= -180 &&
-      lon <= 180
+      typeof latitude === "number" &&
+      typeof longitude === "number" &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      Math.abs(latitude) <= 90 &&
+      Math.abs(longitude) <= 180
     );
+
   }
 
-  function prepareLocations(records) {
+  function prepareLocations(records = []) {
+
+    if (!Array.isArray(records)) return [];
+
     return records
-      .filter(record =>
-        validateCoordinates(record.latitude, record.longitude)
-      )
+      .filter(validateCoordinates)
       .map(record => ({
         id: record.id,
-        title: record.title,
-        category: record.category,
-        location: record.location,
-        latitude: Number(record.latitude),
-        longitude: Number(record.longitude),
-        verification: record.verification || "Unverified",
+        title: record.title || "Untitled record",
+        category: record.category || "Unspecified",
+        location: record.location || "Unknown location",
+        latitude: record.latitude,
+        longitude: record.longitude,
         isDemo: record.is_demo === true
       }));
+
   }
 
-  function getUnmappedRecords(records) {
-    return records.filter(record =>
-      !validateCoordinates(record.latitude, record.longitude)
+  function getUnmappedRecords(records = []) {
+
+    return records.filter(
+      record => !validateCoordinates(record)
     );
+
   }
 
-  function getCategoryLocations(records, category) {
-    return prepareLocations(records).filter(
-      record => record.category === category
-    );
-  }
-
-  function getBounds(records) {
-    const locations = prepareLocations(records);
+  function getBounds(locations) {
 
     if (!locations.length) return null;
 
-    return {
-      north: Math.max(...locations.map(r => r.latitude)),
-      south: Math.min(...locations.map(r => r.latitude)),
-      east: Math.max(...locations.map(r => r.longitude)),
-      west: Math.min(...locations.map(r => r.longitude))
-    };
+    return locations.map(location => [
+      location.latitude,
+      location.longitude
+    ]);
+
   }
 
-  function getSummary(records) {
+  function getSummary(records = []) {
+
     const locations = prepareLocations(records);
 
     return {
+
       totalRecords: records.length,
+
       mappedRecords: locations.length,
+
       unmappedRecords: records.length - locations.length,
+
       locations
+
     };
+
   }
 
-  function createPopup(location) {
-    const wrapper = document.createElement("div");
+  function initialize(records = []) {
 
-    const title = document.createElement("strong");
-    title.textContent = location.title || "Untitled observation";
-
-    const details = document.createElement("p");
-    details.textContent =
-      `${location.category || "Uncategorized"} · ${location.location || "Location unspecified"}`;
-
-    const status = document.createElement("small");
-    status.textContent = location.isDemo
-      ? "Demonstration record — not real-world evidence"
-      : `Evidence status: ${location.verification}`;
-
-    wrapper.append(title, details, status);
-
-    return wrapper;
-  }
-
-  function initialize(records) {
     const container = document.getElementById("janus-map");
 
-    if (!container) {
-      console.warn("JANUS map container not found.");
-      return false;
-    }
+    if (!container) return false;
 
-    if (typeof L === "undefined") {
+    if (!window.L) {
+
       container.textContent =
-        "Map library unavailable. Check your internet connection.";
+        "Map library unavailable. Geographic data remains accessible in the dataset.";
+
       return false;
+
     }
 
     if (mapInstance) {
+
       mapInstance.remove();
+
       mapInstance = null;
+      markerLayer = null;
+
     }
 
     mapInstance = L.map(container, {
@@ -137,67 +139,99 @@
     updateMap(records);
 
     return true;
+
   }
 
-  function updateMap(records) {
-    if (!mapInstance || !markerLayer) return;
+  function updateMap(records = []) {
+
+    if (!mapInstance || !markerLayer) return false;
 
     markerLayer.clearLayers();
 
     const locations = prepareLocations(records);
 
     locations.forEach(location => {
+
       const marker = L.circleMarker(
         [location.latitude, location.longitude],
         {
           radius: 8,
-          color: location.isDemo ? "#a78bfa" : "#55a8ff",
-          weight: 2,
-          fillColor: location.isDemo ? "#a78bfa" : "#55a8ff",
-          fillOpacity: 0.85
+          color: location.isDemo ? "#a78bfa" : "#38bdf8",
+          fillColor: location.isDemo ? "#a78bfa" : "#38bdf8",
+          fillOpacity: 0.8,
+          weight: 2
         }
       );
 
-      marker.bindPopup(createPopup(location));
+      const popup = document.createElement("div");
+
+      const title = document.createElement("strong");
+      title.textContent = location.title;
+
+      const category = document.createElement("p");
+      category.textContent = "Category: " + location.category;
+
+      const place = document.createElement("p");
+      place.textContent = "Location: " + location.location;
+
+      const id = document.createElement("small");
+      id.textContent = "Record: " + location.id;
+
+      popup.append(title, category, place, id);
+
+      if (location.isDemo) {
+
+        const warning = document.createElement("p");
+        warning.textContent = "Fictional demonstration record";
+        popup.appendChild(warning);
+
+      }
+
+      marker.bindPopup(popup);
+
       marker.addTo(markerLayer);
+
     });
 
-    if (locations.length === 1) {
-      mapInstance.setView(
-        [locations[0].latitude, locations[0].longitude],
-        8
-      );
-    } else if (locations.length > 1) {
-      const bounds = L.latLngBounds(
-        locations.map(location => [
-          location.latitude,
-          location.longitude
-        ])
-      );
+    const bounds = getBounds(locations);
 
-      mapInstance.fitBounds(bounds, { padding: [30, 30] });
+    if (bounds && bounds.length > 0) {
+
+      mapInstance.fitBounds(bounds, {
+        padding: [30, 30],
+        maxZoom: 10
+      });
+
     }
+
+    return true;
+
   }
 
   function destroyMap() {
+
     if (mapInstance) {
+
       mapInstance.remove();
+
       mapInstance = null;
       markerLayer = null;
+
     }
+
   }
 
-  window.JANUS_Map = {
+  return Object.freeze({
+
     validateCoordinates,
     prepareLocations,
     getUnmappedRecords,
-    getCategoryLocations,
     getBounds,
     getSummary,
     initialize,
     updateMap,
     destroyMap
-  };
 
-  console.log("JANUS Geographic Intelligence Engine loaded.");
+  });
+
 })();
