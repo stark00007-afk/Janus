@@ -2,222 +2,162 @@
 # JANUS
 ### Infrastructure Intelligence & Resilience Platform
 
-JANUS is an experimental infrastructure research platform designed to organize observations, assess evidence completeness, explore geographic records and analyze data quality.
+JANUS is a modular infrastructure research and data-analysis prototype designed to organize infrastructure records, evaluate evidence completeness, analyze datasets and visualize geographically referenced information.
 
-**Version:** 0.9.0  
-**Stage:** Research Prototype  
-**Deployment:** GitHub Pages  
-**License:** To be determined
+**Version:** 1.1.0  
+**Environment:** GitHub Pages  
+**Status:** Alpha
 
 ---
 
-## 01. Overview
+## 1. Core Capabilities
 
-JANUS provides a structured environment for infrastructure-related research.
+- Infrastructure research record exploration
+- Record searching and category filtering
+- Evidence completeness assessment
+- Source URL validation
+- Verification status tracking
+- Dataset quality analysis
+- Category-based data visualization
+- Geographic record visualization
+- Demonstration-data identification
 
-Its initial research domains include:
-
-- Water infrastructure
-- Environmental observations
-- Infrastructure resilience
-- Geographic information
-- Evidence and data quality
-
-The platform is designed around transparent data handling and traceable research records.
-
-## 02. Core Architecture
+## 2. Platform Architecture
 
 ```text
 JANUS
 │
 ├── index.html
-│   └── Application interface
 │
 ├── style.css
-│   └── Design and responsive layout
 │
 ├── config.js
-│   └── Central application configuration
 │
 ├── app.js
-│   └── Application integration and rendering
 │
 ├── evidence.js
-│   └── Evidence assessment and status management
 │
 ├── analysis.js
-│   └── Dataset analysis and quality warnings
 │
 ├── records.js
-│   └── Record validation, search and filtering
 │
 ├── map.js
-│   └── Geographic data processing and mapping
 │
 └── data/
     └── issues.json
-        └── Research dataset
 ```
 
-## 03. Technology Stack
+### Module Responsibilities
 
-| Technology | Purpose |
+| Module | Responsibility |
 |---|---|
-| HTML5 | Application structure |
-| CSS3 | Interface design |
-| JavaScript | Application logic |
-| Chart.js | Data visualization |
-| Leaflet | Geographic mapping |
-| OpenStreetMap | Map tile provider |
-| JSON | Dataset format |
-| GitHub Pages | Static hosting |
-| GitHub | Source control and deployment |
+| config.js | Central configuration |
+| app.js | Application controller |
+| evidence.js | Evidence validation |
+| analysis.js | Dataset analysis |
+| records.js | Record management |
+| map.js | Geographic visualization |
+| issues.json | Demonstration dataset |
+| style.css | User interface styling |
 
-External libraries and map tiles require an internet connection.
+## 3. Evidence Intelligence
 
-## 04. Research Record Structure
+JANUS evaluates records using required information fields:
 
-JANUS uses structured JSON records.
+- Record ID
+- Title
+- Category
+- Description
+- Location
+- Date
+- Source
 
-Example:
+It also checks whether a valid HTTP or HTTPS source URL is available.
 
-```json
-{
-  "id": "JANUS-001",
-  "title": "Example observation",
-  "category": "Water",
-  "description": "Demonstration research record.",
-  "location": "Example District",
-  "latitude": null,
-  "longitude": null,
-  "date": "2026-01-01",
-  "source": "Demonstration record",
-  "source_url": null,
-  "verification": "Demonstration only",
-  "is_demo": true
-}
-```
+Evidence completeness measures information availability. It does not establish factual accuracy.
 
-This example is fictional and must not be interpreted as a real infrastructure report.
+## 4. Verification Statuses
 
-## 05. Evidence Principles
-
-JANUS distinguishes between:
-
-- Verified
-- Under Review
 - Unverified
+- Under Review
+- Verified
 - Rejected
-- Demonstration
+- Demonstration only
 
-A record's completeness does not establish its factual accuracy.
+A record must not be marked Verified without appropriate supporting evidence and review.
 
-Verification requires appropriate supporting evidence and review.
+## 5. Geographic Intelligence
 
-## 06. Deployment
+The mapping engine uses Leaflet and external map tile services.
 
-JANUS currently uses GitHub Pages.
+Only records with valid numeric latitude and longitude coordinates can appear on the map.
 
-Deployment procedure:
+Records without coordinates remain available in the research system but are not geographically plotted.
 
-1. Open the JANUS GitHub repository.
-2. Commit changes to the `main` branch.
-3. Open repository Settings.
-4. Navigate to Pages.
-5. Select GitHub Actions or the configured deployment source.
-6. Wait for deployment to complete.
-7. Open the published website.
+## 6. Demonstration Data
 
-Live platform:
+The initial dataset contains three fictional demonstration records.
 
-https://stark00007-afk.github.io/JANUS/
+They are not real infrastructure observations.
 
-Dataset location:
+No real-world locations, coordinates, measurements or verification claims should be inferred from them.
 
-`data/issues.json`
+## 7. Deployment
 
-The application fetches its dataset from the configured relative path.
+JANUS can be hosted through GitHub Pages.
 
-## 07. Current Limitations
+1. Open the repository.
+2. Navigate to Settings.
+3. Open Pages.
+4. Select Deploy from a branch.
+5. Select the main branch.
+6. Select the root folder.
+7. Save the settings.
 
-JANUS is a research prototype, not a production infrastructure monitoring service.
+After deployment, open the published GitHub Pages URL.
 
-Current limitations include:
+## 8. Technology Stack
 
-- No centralized database.
-- No user authentication or account system.
-- No automatic live infrastructure data ingestion.
-- No independently verified real-world dataset supplied by default.
-- No server-side processing.
-- Geographic markers require valid supplied coordinates.
-- Browser-based storage and static hosting do not provide shared persistent records.
+- HTML
+- CSS
+- JavaScript
+- JSON
+- Leaflet
+- OpenStreetMap-compatible map tiles
+- Chart.js
+- GitHub Pages
 
-All demonstration data must remain clearly identified.
+## 9. Current Limitations
 
-## 08. Development Roadmap
+This Alpha release is a browser-based static prototype.
 
-### Phase I — Foundation
-- [x] Application structure
-- [x] Configuration module
-- [x] Evidence assessment module
-- [x] Record management module
-- [x] Data analysis module
-- [x] Geographic data module
+It does not currently provide:
 
-### Phase II — Intelligence Interface
-- [x] Dashboard foundation
-- [x] Research record rendering
-- [x] Evidence summaries
-- [x] Data quality summaries
-- [x] Interactive map integration
-- [x] Search and category filtering
+- Server-side processing
+- Persistent database storage
+- User authentication
+- Multi-user collaboration
+- Live infrastructure monitoring
+- Automated official-data collection
+- Independent verification of submitted evidence
 
-### Phase III — Research Capabilities
-- [ ] Advanced record explorer
-- [ ] Individual record detail views
-- [ ] Source registry
-- [ ] Evidence provenance
-- [ ] Advanced data validation
-- [ ] Duplicate management
+External map tiles and JavaScript libraries require internet access.
 
-### Phase IV — Geographic Intelligence
-- [ ] Geographic filters
-- [ ] Spatial clustering
-- [ ] Geographic analysis
-- [ ] Regional research views
+## 10. Future Development
 
-### Phase V — Data Infrastructure
-- [ ] Real-world dataset integration
-- [ ] Import and export
-- [ ] Backend architecture
-- [ ] Persistent database
-- [ ] API integration
+Potential future development areas include:
 
-### Phase VI — Finalization
-- [ ] Automated testing
-- [ ] Security review
-- [ ] Performance optimization
-- [ ] Documentation completion
-- [ ] Production deployment assessment
-
-## 09. Design Principles
-
-JANUS development follows five principles:
-
-1. Evidence before conclusions.
-2. Transparency before automation.
-3. Data quality before analysis.
-4. Traceability before publication.
-5. Clear separation of demonstration and real-world data.
-
-## 10. Project Status
-
-JANUS is under active development.
-
-Its current purpose is to establish a reliable foundation for infrastructure research and data intelligence.
-
-Future capabilities will depend on validated datasets, appropriate infrastructure and thorough testing.
+- Backend infrastructure
+- Database integration
+- Secure user authentication
+- Official public-data integrations
+- Evidence provenance tracking
+- Advanced geospatial analysis
+- Automated data-quality pipelines
+- Infrastructure risk intelligence
 
 ---
 
 **JANUS — Infrastructure Intelligence & Resilience Platform**
+
+*Research. Evidence. Analysis. Resilience.*
