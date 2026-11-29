@@ -118,3 +118,50 @@ footer {
     color: #8494ad;
     font-size: 13px;
 }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0 30px;
+}
+
+.stat-card {
+    background: #111c2e;
+    border: 1px solid #293a57;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.stat-card h3 {
+    font-size: 30px;
+    color: #78aaff;
+}
+
+.stat-card p {
+    font-size: 13px;
+}
+
+.category-stat {
+    padding: 12px;
+    margin: 8px 0;
+    background: #111c2e;
+    border-radius: 8px;
+    border: 1px solid #293a57;
+}
+
+#issue-search,
+#category-filter {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #33466a;
+    background: #111c2e;
+    color: white;
+    font-size: 15px;
+}
+
+#issue-explorer {
+    scroll-margin-top: 20px;
+}
