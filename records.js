@@ -2,8 +2,6 @@
 /*
  * JANUS Records Engine
  * Version 1.0.0
- *
- * Record validation, searching, filtering and summaries.
  */
 
 window.JANUS_Records = (() => {
@@ -52,7 +50,7 @@ window.JANUS_Records = (() => {
 
     return items.filter(record => {
 
-      const searchable = [
+      const fields = [
         record.id,
         record.title,
         record.description,
@@ -62,12 +60,9 @@ window.JANUS_Records = (() => {
         record.verification
       ];
 
-      return searchable.some(value =>
-        String(value || "")
-          .toLowerCase()
-          .includes(term)
+      return fields.some(value =>
+        String(value || "").toLowerCase().includes(term)
       );
-
     });
   }
 
@@ -75,9 +70,7 @@ window.JANUS_Records = (() => {
 
     const items = normalize(records);
 
-    if (!category || category === "All") {
-      return items;
-    }
+    if (!category || category === "All") return items;
 
     return items.filter(record =>
       String(record.category || "").toLowerCase() ===
@@ -89,9 +82,7 @@ window.JANUS_Records = (() => {
 
     const items = normalize(records);
 
-    if (!status || status === "All") {
-      return items;
-    }
+    if (!status || status === "All") return items;
 
     return items.filter(record =>
       String(record.verification || "").toLowerCase() ===
@@ -121,23 +112,15 @@ window.JANUS_Records = (() => {
     ).length;
 
     return {
-
       totalRecords: items.length,
-
       validRecords,
-
       invalidRecords: items.length - validRecords,
-
       categories,
-
       statuses,
-
       demonstrationRecords: items.filter(
         record => record.is_demo === true
       ).length
-
     };
-
   }
 
   function getRecord(records, id) {
@@ -145,7 +128,6 @@ window.JANUS_Records = (() => {
     return normalize(records).find(
       record => String(record.id) === String(id)
     ) || null;
-
   }
 
   function sortRecords(records, field = "date", direction = "desc") {
@@ -154,25 +136,17 @@ window.JANUS_Records = (() => {
 
     return items.sort((a, b) => {
 
-      const first = String(a[field] || "");
-      const second = String(b[field] || "");
-
-      const comparison = first.localeCompare(
-        second,
+      const comparison = String(a[field] || "").localeCompare(
+        String(b[field] || ""),
         undefined,
         { numeric: true }
       );
 
-      return direction === "asc"
-        ? comparison
-        : -comparison;
-
+      return direction === "asc" ? comparison : -comparison;
     });
-
   }
 
   return Object.freeze({
-
     normalize,
     validate,
     search,
@@ -181,7 +155,6 @@ window.JANUS_Records = (() => {
     getSummary,
     getRecord,
     sortRecords
-
   });
 
 })();
