@@ -1,104 +1,187 @@
  
-(() => {
-  "use strict";
+/*
+ * JANUS Records Engine
+ * Version 1.0.0
+ *
+ * Record validation, searching, filtering and summaries.
+ */
 
-  function normalize(value) {
-    return String(value || "").trim().toLowerCase();
+window.JANUS_Records = (() => {
+
+  function normalize(records) {
+
+    if (!Array.isArray(records)) return [];
+
+    return records.filter(record =>
+      record &&
+      typeof record === "object" &&
+      !Array.isArray(record)
+    );
   }
 
-  function validate(record) {
-    const errors = [];
+  function validate(record = {}) {
 
-    if (!record.id) errors.push("Missing record ID");
-    if (!record.title) errors.push("Missing title");
-    if (!record.category) errors.push("Missing category");
-    if (!record.description) errors.push("Missing description");
-    if (!record.location) errors.push("Missing location");
-    if (!record.date) errors.push("Missing date");
+    const required = [
+      "id",
+      "title",
+      "category",
+      "description",
+      "location",
+      "date"
+    ];
+
+    const missing = required.filter(field =>
+      record[field] === null ||
+      record[field] === undefined ||
+      String(record[field]).trim() === ""
+    );
 
     return {
-      valid: errors.length === 0,
-      errors
+      valid: missing.length === 0,
+      missing,
+      id: record.id || null
     };
   }
 
-  function findById(records, id) {
-    return records.find(record => record.id === id) || null;
-  }
+  function search(records, query = "") {
 
-  function search(records, query) {
-    const term = normalize(query);
+    const items = normalize(records);
+    const term = String(query).trim().toLowerCase();
 
-    if (!term) return [...records];
+    if (!term) return items;
 
-    return records.filter(record => {
+    return items.filter(record => {
+
       const searchable = [
         record.id,
         record.title,
         record.description,
         record.category,
         record.location,
-        record.source
-      ].map(normalize).join(" ");
+        record.source,
+        record.verification
+      ];
 
-      return searchable.includes(term);
+      return searchable.some(value =>
+        String(value || "")
+          .toLowerCase()
+          .includes(term)
+      );
+
     });
   }
 
   function filterByCategory(records, category) {
-    if (!category || category === "all") {
-      return [...records];
+
+    const items = normalize(records);
+
+    if (!category || category === "All") {
+      return items;
     }
 
-    return records.filter(
-      record => record.category === category
+    return items.filter(record =>
+      String(record.category || "").toLowerCase() ===
+      String(category).toLowerCase()
     );
   }
 
-  function findDuplicates(records) {
-    const seen = new Map();
-    const duplicates = [];
+  function filterByStatus(records, status) {
 
-    records.forEach(record => {
-      const key = [
-        normalize(record.title),
-        normalize(record.location),
-        normalize(record.date)
-      ].join("|");
+    const items = normalize(records);
 
-      if (seen.has(key)) {
-        duplicates.push({
-          firstRecord: seen.get(key),
-          possibleDuplicate: record.id || "Unknown",
-          matchKey: key
-        });
-      } else {
-        seen.set(key, record.id || "Unknown");
-      }
-    });
+    if (!status || status === "All") {
+      return items;
+    }
 
-    return duplicates;
+    return items.filter(record =>
+      String(record.verification || "").toLowerCase() ===
+      String(status).toLowerCase()
+    );
   }
 
   function getSummary(records) {
-    const validations = records.map(validate);
+
+    const items = normalize(records);
+
+    const categories = {};
+    const statuses = {};
+
+    items.forEach(record => {
+
+      const category = record.category || "Unspecified";
+      const status = record.verification || "Unspecified";
+
+      categories[category] = (categories[category] || 0) + 1;
+      statuses[status] = (statuses[status] || 0) + 1;
+
+    });
+
+    const validRecords = items.filter(
+      record => validate(record).valid
+    ).length;
 
     return {
-      total: records.length,
-      valid: validations.filter(result => result.valid).length,
-      invalid: validations.filter(result => !result.valid).length,
-      possibleDuplicates: findDuplicates(records).length
+
+      totalRecords: items.length,
+
+      validRecords,
+
+      invalidRecords: items.length - validRecords,
+
+      categories,
+
+      statuses,
+
+      demonstrationRecords: items.filter(
+        record => record.is_demo === true
+      ).length
+
     };
+
   }
 
-  window.JANUS_Records = {
+  function getRecord(records, id) {
+
+    return normalize(records).find(
+      record => String(record.id) === String(id)
+    ) || null;
+
+  }
+
+  function sortRecords(records, field = "date", direction = "desc") {
+
+    const items = [...normalize(records)];
+
+    return items.sort((a, b) => {
+
+      const first = String(a[field] || "");
+      const second = String(b[field] || "");
+
+      const comparison = first.localeCompare(
+        second,
+        undefined,
+        { numeric: true }
+      );
+
+      return direction === "asc"
+        ? comparison
+        : -comparison;
+
+    });
+
+  }
+
+  return Object.freeze({
+
+    normalize,
     validate,
-    findById,
     search,
     filterByCategory,
-    findDuplicates,
-    getSummary
-  };
+    filterByStatus,
+    getSummary,
+    getRecord,
+    sortRecords
 
-  console.log("JANUS Record Management loaded.");
+  });
+
 })();
