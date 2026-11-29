@@ -1,83 +1,49 @@
  
 /*
  * JANUS Configuration
- * Infrastructure Intelligence & Resilience Platform
+ * Version 1.1.0
  *
- * Central configuration for the JANUS research prototype.
- * Never store API keys, passwords or private credentials here.
+ * Central configuration for the platform.
+ * Never store private keys or secrets here.
  */
 
 window.JANUS_Config = Object.freeze({
 
-  appName: "JANUS",
+    appName: "JANUS",
 
-  fullName: "Infrastructure Intelligence & Resilience Platform",
+    fullName: "Infrastructure Intelligence and Resilience Platform",
 
-  version: "1.0.0",
+    version: "1.1.0",
 
-  stage: "Research Prototype",
+    environment: "production",
 
-  platform: {
-    environment: "GitHub Pages",
-    deployment: "Static",
-    backend: false,
-    database: false
-  },
+    dataUrl: "data/issues.json",
 
-  dataset: {
-    url: "data/issues.json",
-    format: "json",
-    demoMode: true,
-    cache: "no-store"
-  },
+    modules: Object.freeze({
+        evidence: true,
+        analysis: true,
+        records: true,
+        geographicIntelligence: true
+    }),
 
-  categories: [
-    "Water",
-    "Environment"
-  ],
+    map: Object.freeze({
+        enabled: true,
+        defaultLatitude: 22.5,
+        defaultLongitude: 79,
+        defaultZoom: 4,
+        maximumZoom: 19
+    }),
 
-  evidence: {
-    statuses: [
-      "Unverified",
-      "Under Review",
-      "Verified",
-      "Rejected",
-      "Demonstration only"
-    ],
+    evidence: Object.freeze({
+        requireSource: true,
+        requireSourceUrl: true,
+        requireVerification: true
+    }),
 
-    requireSource: true,
-    requireSourceUrlForVerification: true,
-    allowDemoRecords: true
-  },
-
-  analysis: {
-    enabled: true,
-    calculateCompleteness: true,
-    detectMissingFields: true,
-    distinguishDemonstrationData: true
-  },
-
-  map: {
-    enabled: true,
-    provider: "OpenStreetMap",
-    latitudeField: "latitude",
-    longitudeField: "longitude",
-    allowUnlocatedRecords: true,
-    clusterMarkers: false
-  },
-
-  display: {
-    recordsPerPage: 10,
-    showDemonstrationWarning: true,
-    showDataQuality: true,
-    showEvidenceStatus: true,
-    showGeographicSummary: true
-  },
-
-  security: {
-    allowHtmlInRecords: false,
-    externalLinksNewTab: true,
-    exposeSecrets: false
-  }
+    display: Object.freeze({
+        recordsPerPage: 25,
+        dateFormat: "YYYY-MM-DD",
+        showDemonstrationWarnings: true
+    })
 
 });
