@@ -1,25 +1,59 @@
 
-// =================================
-// JANUS Alpha 0.2
-// Infrastructure Issue Explorer
-// =================================
+// =====================================
+// JANUS Alpha 0.3
+// Infrastructure Intelligence Dashboard
+// =====================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
     const main = document.querySelector("main");
 
-    const section = document.createElement("section");
-    section.id = "issue-explorer";
+    const dashboard = document.createElement("section");
+    dashboard.id = "dashboard";
 
-    section.innerHTML = `
+    dashboard.innerHTML = `
+        <h2>Infrastructure Intelligence</h2>
+        <p>Current dataset overview</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="total-count">0</h3>
+                <p>Total Records</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="category-count">0</h3>
+                <p>Categories</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="verified-count">0</h3>
+                <p>Verified Records</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="pending-count">0</h3>
+                <p>Unverified Records</p>
+            </div>
+        </div>
+
+        <h3>Category Distribution</h3>
+        <div id="category-stats"></div>
+    `;
+
+    main.prepend(dashboard);
+
+    const explorer = document.createElement("section");
+    explorer.id = "issue-explorer";
+
+    explorer.innerHTML = `
         <h2>Infrastructure Issue Explorer</h2>
-
-        <p>Explore recorded infrastructure observations.</p>
+        <p>Search and explore recorded observations.</p>
 
         <input
             type="search"
             id="issue-search"
-            placeholder="Search infrastructure issues..."
+            placeholder="Search records..."
         >
 
         <select id="category-filter">
@@ -27,105 +61,110 @@ document.addEventListener("DOMContentLoaded", async () => {
         </select>
 
         <p id="issue-count">Loading records...</p>
-
         <div id="issue-list"></div>
     `;
 
-    main.appendChild(section);
+    main.appendChild(explorer);
 
     const searchInput = document.getElementById("issue-search");
     const categoryFilter = document.getElementById("category-filter");
     const issueList = document.getElementById("issue-list");
-    const issueCount = document.getElementById("issue-count");
 
-    let records = [];
-
-    function createElement(tag, text, className) {
-        const element = document.createElement(tag);
-        element.textContent = text;
-
-        if (className) {
-            element.className = className;
-        }
-
-        return element;
+    function element(tag, content, className) {
+        const el = document.createElement(tag);
+        el.textContent = content;
+        if (className) el.className = className;
+        return el;
     }
 
-    function displayRecords() {
+    function updateDashboard(records) {
+
+        const categories = [
+            ...new Set(records.map(r => r.category))
+        ];
+
+        const verified = records.filter(
+            r => r.verification === "Verified" && !r.is_demo
+        ).length;
+
+        document.getElementById("total-count").textContent =
+            records.length;
+
+        document.getElementById("category-count").textContent =
+            categories.length;
+
+        document.getElementById("verified-count").textContent =
+            verified;
+
+        document.getElementById("pending-count").textContent =
+            records.length - verified;
+
+        const stats = document.getElementById("category-stats");
+        stats.replaceChildren();
+
+        categories.forEach(category => {
+
+            const count = records.filter(
+                r => r.category === category
+            ).length;
+
+            const item = element(
+                "div",
+                `${category}: ${count} record(s)`,
+                "category-stat"
+            );
+
+            stats.appendChild(item);
+        });
+    }
+
+    function displayRecords(records) {
 
         const search = searchInput.value.toLowerCase();
         const category = categoryFilter.value;
 
         const filtered = records.filter(record => {
 
-            const searchableText = [
+            const text = [
                 record.title,
                 record.description,
                 record.location,
                 record.category
             ].join(" ").toLowerCase();
 
-            const matchesSearch =
-                searchableText.includes(search);
-
-            const matchesCategory =
-                category === "all" ||
-                record.category === category;
-
-            return matchesSearch && matchesCategory;
+            return text.includes(search) &&
+                (category === "all" ||
+                record.category === category);
         });
 
         issueList.replaceChildren();
 
-        issueCount.textContent =
+        document.getElementById("issue-count").textContent =
             `${filtered.length} record(s) found`;
 
-        if (filtered.length === 0) {
+        if (!filtered.length) {
             issueList.appendChild(
-                createElement("p", "No matching records found.")
+                element("p", "No matching records found.")
             );
             return;
         }
 
         filtered.forEach(record => {
 
-            const card = createElement("article", "", "card");
+            const card = element("article", "", "card");
 
-            card.appendChild(
-                createElement("h3", record.title)
-            );
-
-            card.appendChild(
-                createElement("p", record.description)
-            );
-
-            card.appendChild(
-                createElement("p", `Category: ${record.category}`)
-            );
-
-            card.appendChild(
-                createElement("p", `Location: ${record.location}`)
-            );
-
-            card.appendChild(
-                createElement("p", `Date: ${record.date}`)
-            );
-
-            card.appendChild(
-                createElement("p", `Evidence: ${record.source}`)
-            );
-
-            card.appendChild(
-                createElement("p", `Status: ${record.verification}`)
-            );
-
-            card.appendChild(
-                createElement("p", `Priority: ${record.priority}`)
-            );
+            card.appendChild(element("h3", record.title));
+            card.appendChild(element("p", record.description));
+            card.appendChild(element("p", `Category: ${record.category}`));
+            card.appendChild(element("p", `Location: ${record.location}`));
+            card.appendChild(element("p", `Date: ${record.date}`));
+            card.appendChild(element("p", `Source: ${record.source}`));
+            card.appendChild(element("p", `Verification: ${record.verification}`));
+            card.appendChild(element("p", `Priority: ${record.priority}`));
 
             if (record.is_demo) {
                 card.appendChild(
-                    createElement("span", "DEMONSTRATION RECORD")
+                    element("span", "DEMONSTRATION DATA")
                 );
             }
 
@@ -147,15 +186,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         const response = await fetch("data/issues.json");
 
         if (!response.ok) {
-            throw new Error("Dataset could not be loaded.");
+            throw new Error("Dataset loading failed");
         }
 
         const data = await response.json();
+        const records = data.records;
 
-        records = data.records;
+        updateDashboard(records);
 
         const categories = [
-            ...new Set(records.map(record => record.category))
+            ...new Set(records.map(r => r.category))
         ];
 
         categories.forEach(category => {
@@ -165,19 +205,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             categoryFilter.appendChild(option);
         });
 
-        searchInput.addEventListener("input", displayRecords);
-        categoryFilter.addEventListener("change", displayRecords);
+        searchInput.addEventListener("input", () =>
+            displayRecords(records)
+        );
 
-        displayRecords();
+        categoryFilter.addEventListener("change", () =>
+            displayRecords(records)
+        );
 
-        console.log("JANUS database connected.");
+        displayRecords(records);
+
+        console.log("JANUS Alpha 0.3 ready.");
 
     } catch (error) {
 
-        issueCount.textContent = "Unable to load infrastructure records.";
+        document.getElementById("total-count").textContent = "Error";
+        document.getElementById("issue-count").textContent =
+            "Unable to load dataset.";
 
-        console.error("JANUS error:", error);
+        console.error(error);
     }
 
 });
+
 
