@@ -1,237 +1,149 @@
- 
-/*
- * JANUS Geographic Intelligence Engine
+ /*
+ * JANUS Mapping Engine
  * Version 1.0.0
- *
- * Geographic validation, map rendering and location summaries.
- * Only records with valid numeric coordinates are mapped.
  */
 
 window.JANUS_Map = (() => {
 
-  let mapInstance = null;
-  let markerLayer = null;
+  let map = null;
+  let markers = [];
 
-  const CONFIG = window.JANUS_Config || {};
+  const MAP_ELEMENT_ID = "janus-map";
 
-  function validateCoordinates(record = {}) {
+  function clearMarkers() {
+    markers.forEach(marker => {
+      if (map) map.removeLayer(marker);
+    });
 
-    const latitude = record.latitude;
-    const longitude = record.longitude;
+    markers = [];
+  }
+
+  function destroyMap() {
+    clearMarkers();
+
+    if (map) {
+      map.remove();
+      map = null;
+    }
+  }
+
+  function getValidCoordinates(record) {
+    const latitude = Number(record.latitude);
+    const longitude = Number(record.longitude);
 
     if (
-      latitude === null ||
-      latitude === undefined ||
-      longitude === null ||
-      longitude === undefined ||
-      latitude === "" ||
-      longitude === ""
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      Math.abs(latitude) > 90 ||
+      Math.abs(longitude) > 180
     ) {
-      return false;
+      return null;
     }
 
-    return (
-      typeof latitude === "number" &&
-      typeof longitude === "number" &&
-      Number.isFinite(latitude) &&
-      Number.isFinite(longitude) &&
-      Math.abs(latitude) <= 90 &&
-      Math.abs(longitude) <= 180
-    );
-
+    return [latitude, longitude];
   }
 
-  function prepareLocations(records = []) {
+  function createPopup(record) {
+    const container = document.createElement("div");
 
-    if (!Array.isArray(records)) return [];
+    const title = document.createElement("strong");
+    title.textContent = record.title || "Untitled record";
 
-    return records
-      .filter(validateCoordinates)
-      .map(record => ({
-        id: record.id,
-        title: record.title || "Untitled record",
-        category: record.category || "Unspecified",
-        location: record.location || "Unknown location",
-        latitude: record.latitude,
-        longitude: record.longitude,
-        isDemo: record.is_demo === true
-      }));
+    const category = document.createElement("p");
+    category.textContent = `Category: ${record.category || "Unspecified"}`;
 
-  }
+    const location = document.createElement("p");
+    location.textContent = `Location: ${record.location || "Unspecified"}`;
 
-  function getUnmappedRecords(records = []) {
+    const status = document.createElement("p");
+    status.textContent = `Status: ${record.verification || "Unverified"}`;
 
-    return records.filter(
-      record => !validateCoordinates(record)
-    );
+    container.append(title, category, location, status);
 
-  }
+    if (record.is_demo === true) {
+      const demo = document.createElement("p");
+      demo.textContent = "Demonstration data — not a real observation.";
+      container.appendChild(demo);
+    }
 
-  function getBounds(locations) {
-
-    if (!locations.length) return null;
-
-    return locations.map(location => [
-      location.latitude,
-      location.longitude
-    ]);
-
-  }
-
-  function getSummary(records = []) {
-
-    const locations = prepareLocations(records);
-
-    return {
-
-      totalRecords: records.length,
-
-      mappedRecords: locations.length,
-
-      unmappedRecords: records.length - locations.length,
-
-      locations
-
-    };
-
+    return container;
   }
 
   function initialize(records = []) {
 
-    const container = document.getElementById("janus-map");
+    const element = document.getElementById(MAP_ELEMENT_ID);
 
-    if (!container) return false;
+    if (!element) {
+      console.warn("JANUS Map: map container not found.");
+      return false;
+    }
 
     if (!window.L) {
-
-      container.textContent =
-        "Map library unavailable. Geographic data remains accessible in the dataset.";
-
+      console.error("JANUS Map: Leaflet library is unavailable.");
+      element.textContent = "Map unavailable. Check the Leaflet library connection.";
       return false;
-
     }
 
-    if (mapInstance) {
+    destroyMap();
 
-      mapInstance.remove();
+    map = window.L.map(element).setView([22.5, 79], 4);
 
-      mapInstance = null;
-      markerLayer = null;
-
-    }
-
-    mapInstance = L.map(container, {
-      zoomControl: true,
-      scrollWheelZoom: false
-    }).setView([20, 0], 2);
-
-    L.tileLayer(
+    window.L.tileLayer(
       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19
       }
-    ).addTo(mapInstance);
+    ).addTo(map);
 
-    markerLayer = L.layerGroup().addTo(mapInstance);
+    const safeRecords = Array.isArray(records) ? records : [];
 
-    updateMap(records);
+    safeRecords.forEach(record => {
 
-    return true;
+      if (!record || typeof record !== "object") return;
 
-  }
+      const coordinates = getValidCoordinates(record);
 
-  function updateMap(records = []) {
+      if (!coordinates) return;
 
-    if (!mapInstance || !markerLayer) return false;
+      const marker = window.L.marker(coordinates)
+        .addTo(map)
+        .bindPopup(createPopup(record));
 
-    markerLayer.clearLayers();
-
-    const locations = prepareLocations(records);
-
-    locations.forEach(location => {
-
-      const marker = L.circleMarker(
-        [location.latitude, location.longitude],
-        {
-          radius: 8,
-          color: location.isDemo ? "#a78bfa" : "#38bdf8",
-          fillColor: location.isDemo ? "#a78bfa" : "#38bdf8",
-          fillOpacity: 0.8,
-          weight: 2
-        }
-      );
-
-      const popup = document.createElement("div");
-
-      const title = document.createElement("strong");
-      title.textContent = location.title;
-
-      const category = document.createElement("p");
-      category.textContent = "Category: " + location.category;
-
-      const place = document.createElement("p");
-      place.textContent = "Location: " + location.location;
-
-      const id = document.createElement("small");
-      id.textContent = "Record: " + location.id;
-
-      popup.append(title, category, place, id);
-
-      if (location.isDemo) {
-
-        const warning = document.createElement("p");
-        warning.textContent = "Fictional demonstration record";
-        popup.appendChild(warning);
-
-      }
-
-      marker.bindPopup(popup);
-
-      marker.addTo(markerLayer);
-
+      markers.push(marker);
     });
 
-    const bounds = getBounds(locations);
-
-    if (bounds && bounds.length > 0) {
-
-      mapInstance.fitBounds(bounds, {
-        padding: [30, 30],
-        maxZoom: 10
-      });
-
+    if (markers.length > 0) {
+      const group = window.L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.15));
     }
+
+    requestAnimationFrame(() => {
+      if (map) map.invalidateSize();
+    });
 
     return true;
-
   }
 
-  function destroyMap() {
+  function getSummary(records = []) {
 
-    if (mapInstance) {
+    const safeRecords = Array.isArray(records) ? records : [];
 
-      mapInstance.remove();
+    const mapped = safeRecords.filter(record =>
+      record && getValidCoordinates(record)
+    ).length;
 
-      mapInstance = null;
-      markerLayer = null;
-
-    }
-
+    return {
+      totalRecords: safeRecords.length,
+      mappedRecords: mapped,
+      unmappedRecords: safeRecords.length - mapped
+    };
   }
 
   return Object.freeze({
-
-    validateCoordinates,
-    prepareLocations,
-    getUnmappedRecords,
-    getBounds,
-    getSummary,
     initialize,
-    updateMap,
-    destroyMap
-
+    destroyMap,
+    getSummary
   });
 
 })();
