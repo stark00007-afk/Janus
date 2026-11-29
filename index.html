@@ -2,73 +2,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-        content="JANUS: Open research into infrastructure intelligence and resilience.">
+  <title>JANUS | Infrastructure Intelligence</title>
 
-    <title>JANUS | Infrastructure Intelligence</title>
+  <meta name="description"
+    content="JANUS is an infrastructure intelligence and resilience research platform.">
 
-    <link rel="stylesheet" href="style.css?v=05">
-
-    <script src="evidence.js?v=05" defer></script>
-    <script src="app.js?v=05" defer></script>
+  <link rel="stylesheet" href="style.css?v=09">
 </head>
 
 <body>
 
-    <header>
-        <h1>JANUS</h1>
-        <p>Infrastructure Intelligence &amp; Resilience</p>
-    </header>
+  <header class="site-header">
+    <div class="container">
+      <h1>JANUS</h1>
+      <p>Infrastructure Intelligence &amp; Resilience</p>
+    </div>
+  </header>
+
+  <main class="container">
 
     <section class="hero">
-        <h2>Understand Infrastructure. Build Resilience.</h2>
-
-        <p>
-            Turning public infrastructure information into
-            structured, evidence-based intelligence.
-        </p>
-
-        <a href="#dashboard" class="explore-button">
-            Explore JANUS
-        </a>
+      <h2>Understand Infrastructure. Improve Resilience.</h2>
+      <p>
+        A research platform for organizing infrastructure observations,
+        examining evidence and identifying information gaps.
+      </p>
     </section>
 
-    <main>
+    <section id="dashboard">
+      <h2>Platform Dashboard</h2>
+      <div id="stats"></div>
+    </section>
 
-        <section id="about">
-            <h2>Our Mission</h2>
+    <section id="evidence">
+      <h2>Evidence Overview</h2>
+      <div id="evidence-summary"></div>
+    </section>
 
-            <p>
-                JANUS explores how public data, evidence and
-                responsible technology can improve understanding
-                of infrastructure challenges.
-            </p>
-        </section>
+    <section id="analysis">
+      <h2>Data Quality Analysis</h2>
+      <div id="analysis-summary"></div>
+    </section>
 
-        <section id="research-focus">
-            <h2>Research Focus</h2>
+    <section id="records">
+      <h2>Record Explorer</h2>
+      <div id="record-summary"></div>
+      <div id="issue-list"></div>
+    </section>
 
-            <article class="card">
-                <h3>Water Infrastructure</h3>
+    <section id="mapping">
+      <h2>Geographic Data</h2>
+      <div id="map-summary"></div>
+    </section>
 
-                <p>
-                    Exploring water infrastructure information,
-                    service challenges and resilience.
-                </p>
+  </main>
 
-                <p>Research stage: Initial development</p>
-            </article>
-        </section>
+  <footer class="container">
+    <p>JANUS | Research Prototype</p>
+    <p>Demonstration records are fictional and are not real-world findings.</p>
+  </footer>
 
-    </main>
-
-    <footer>
-        <p>JANUS | Open Research Project</p>
-        <p>Demonstration records are illustrative, not verified reports.</p>
-    </footer>
+  <script src="config.js?v=09"></script>
+  <script src="evidence.js?v=09"></script>
+  <script src="analysis.js?v=09"></script>
+  <script src="records.js?v=09"></script>
+  <script src="map.js?v=09"></script>
+  <script src="app.js?v=09"></script>
 
 </body>
 </html>
