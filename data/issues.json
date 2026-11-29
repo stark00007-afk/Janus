@@ -1,66 +1,47 @@
  
 {
-  "project": "JANUS",
-  "dataset_name": "Infrastructure Research Dataset",
-  "version": "1.0.0",
-  "status": "Demonstration",
-  "description": "Structured demonstration records for testing JANUS infrastructure intelligence, evidence management, data analysis and geographic visualization.",
-  "notice": "All records in this dataset are fictional examples. They do not represent verified real-world incidents or observations.",
-  "metadata": {
-    "created": "2026-11-29",
-    "last_updated": "2026-11-29",
-    "record_count": 3,
-    "categories": [
-      "Water",
-      "Environment"
-    ],
-    "coordinate_policy": "Coordinates remain null unless supported by a reliable geographic source."
-  },
   "records": [
     {
       "id": "JANUS-DEMO-001",
-      "title": "Example Water Supply Interruption",
+      "title": "Urban Water Supply Assessment",
       "category": "Water",
-      "description": "Fictional demonstration record representing a reported interruption in a hypothetical local water supply network. Included to test record classification and evidence workflows.",
-      "location": "Example District A",
-      "latitude": null,
-      "longitude": null,
-      "date": "2026-01-15",
-      "source": "Demonstration record",
+      "description": "Fictional demonstration record representing an urban water supply infrastructure assessment.",
+      "location": "Demonstration Location A, India",
+      "date": "2026-11-29",
+      "source": "Fictional JANUS demonstration dataset",
       "source_url": null,
-      "verification": "Demonstration only",
-      "priority": "Not assessed",
-      "is_demo": true
+      "verification": "Unverified",
+      "is_demo": true,
+      "latitude": null,
+      "longitude": null
     },
     {
       "id": "JANUS-DEMO-002",
-      "title": "Example Water Infrastructure Concern",
-      "category": "Water",
-      "description": "Fictional demonstration record representing a hypothetical infrastructure maintenance concern. Included to test evidence completeness and research filtering.",
-      "location": "Example District B",
-      "latitude": null,
-      "longitude": null,
-      "date": "2026-03-10",
-      "source": "Demonstration record",
+      "title": "Renewable Energy Infrastructure Review",
+      "category": "Energy",
+      "description": "Fictional demonstration record representing a renewable energy infrastructure review.",
+      "location": "Demonstration Location B, India",
+      "date": "2026-11-29",
+      "source": "Fictional JANUS demonstration dataset",
       "source_url": null,
-      "verification": "Demonstration only",
-      "priority": "Not assessed",
-      "is_demo": true
+      "verification": "Unverified",
+      "is_demo": true,
+      "latitude": null,
+      "longitude": null
     },
     {
       "id": "JANUS-DEMO-003",
-      "title": "Example Environmental Observation",
+      "title": "Environmental Infrastructure Observation",
       "category": "Environment",
-      "description": "Fictional demonstration record representing a hypothetical environmental observation. Included to test environmental classification and dataset analysis.",
-      "location": "Example District C",
-      "latitude": null,
-      "longitude": null,
-      "date": "2026-05-22",
-      "source": "Demonstration record",
+      "description": "Fictional demonstration record representing an environmental infrastructure observation.",
+      "location": "Demonstration Location C, India",
+      "date": "2026-11-29",
+      "source": "Fictional JANUS demonstration dataset",
       "source_url": null,
-      "verification": "Demonstration only",
-      "priority": "Not assessed",
-      "is_demo": true
+      "verification": "Unverified",
+      "is_demo": true,
+      "latitude": null,
+      "longitude": null
     }
   ]
 }
