@@ -1,30 +1,28 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#080d19">
-
-  <meta name="description"
-    content="JANUS — Infrastructure Intelligence and Resilience Platform.">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="JANUS — Infrastructure Intelligence and Resilience Platform.">
 
   <title>JANUS | Infrastructure Intelligence</title>
 
-  <link rel="stylesheet" href="style.css?v=14">
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css?v=15">
 
-  <!-- Leaflet Geographic Mapping -->
+  <!-- Leaflet map stylesheet -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  >
+  />
 
-  <!-- Chart.js Analytics -->
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- Leaflet Map Library -->
+  <!-- Leaflet -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 
@@ -32,192 +30,176 @@
 
   <div class="app-shell">
 
-    <aside class="sidebar">
-
+    <header class="topbar">
       <div class="brand">
         <div class="brand-mark">J</div>
-
         <div>
           <h1>JANUS</h1>
           <p>INFRASTRUCTURE INTELLIGENCE</p>
         </div>
       </div>
 
-      <nav class="navigation">
-
-        <a href="#overview" class="nav-link">Overview</a>
-
-        <a href="#research" class="nav-link">Research Explorer</a>
-
-        <a href="#evidence" class="nav-link">Evidence Registry</a>
-
-        <a href="#analysis" class="nav-link">Data Intelligence</a>
-
-        <a href="#geography" class="nav-link">Geographic Intelligence</a>
-
-      </nav>
-
-      <div class="sidebar-footer">
-        <span>JANUS CORE</span>
-        <p>Research Prototype v1.0.0</p>
+      <div class="system-status">
+        <span class="status-indicator"></span>
+        SYSTEM INTERFACE
       </div>
+    </header>
 
-    </aside>
+    <div class="main-layout">
 
-    <main class="main-content">
+      <aside class="sidebar">
+        <div class="sidebar-label">WORKSPACE</div>
 
-      <header class="topbar">
+        <nav class="navigation">
+          <a href="#overview">Overview</a>
+          <a href="#research">Research Explorer</a>
+          <a href="#evidence">Evidence Registry</a>
+          <a href="#analysis">Analysis</a>
+          <a href="#geography">Geographic Intelligence</a>
+        </nav>
 
-        <div>
-          <p class="eyebrow">INFRASTRUCTURE RESEARCH SYSTEM</p>
-          <h2>Intelligence Overview</h2>
+        <div class="sidebar-footer">
+          JANUS ALPHA<br>
+          VERSION 1.0
         </div>
+      </aside>
 
-        <div class="system-status">
-          <span class="status-dot"></span>
-          Prototype Environment
-        </div>
+      <main class="content">
 
-      </header>
-
-      <div class="demo-banner">
-        DEMONSTRATION ENVIRONMENT — Dataset records are fictional examples,
-        not verified real-world observations.
-      </div>
-
-      <!-- OVERVIEW -->
-
-      <section id="overview" class="section">
-
-        <div class="section-heading">
+        <section class="page-heading" id="overview">
           <div>
-            <p class="eyebrow">SYSTEM OVERVIEW</p>
-            <h2>Infrastructure Intelligence</h2>
+            <p class="eyebrow">INFRASTRUCTURE RESEARCH SYSTEM</p>
+            <h2>Intelligence Overview</h2>
+            <p class="muted">
+              Research, evidence quality and infrastructure data analysis.
+            </p>
           </div>
-        </div>
+        </section>
 
-        <div id="stats" class="stats-grid"></div>
+        <section class="stats-grid">
 
-        <div class="charts-grid">
-
-          <article class="panel">
-            <h3>Research Categories</h3>
-            <div class="chart-container">
-              <canvas id="categoryChart"></canvas>
-            </div>
+          <article class="stat-card">
+            <p>Total Records</p>
+            <h3 id="total-records">0</h3>
           </article>
 
-          <article class="panel">
-            <h3>Verification Distribution</h3>
-            <div class="chart-container">
-              <canvas id="verificationChart"></canvas>
-            </div>
+          <article class="stat-card">
+            <p>Verified Records</p>
+            <h3 id="verified-records">0</h3>
           </article>
 
-        </div>
+          <article class="stat-card">
+            <p>Evidence Completeness</p>
+            <h3 id="completeness-score">0%</h3>
+          </article>
 
-      </section>
+          <article class="stat-card">
+            <p>Mapped Records</p>
+            <h3 id="mapped-records">0</h3>
+          </article>
 
-      <!-- RESEARCH EXPLORER -->
+        </section>
 
-      <section id="research" class="section">
-
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">DATA EXPLORATION</p>
-            <h2>Research Explorer</h2>
-            <p>Search, filter and inspect structured research records.</p>
+        <section class="panel" id="research">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DATA EXPLORATION</p>
+              <h2>Research Explorer</h2>
+            </div>
           </div>
-        </div>
 
-        <div id="record-summary" class="panel"></div>
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="record-search"
+              placeholder="Search infrastructure records..."
+            >
 
-        <div id="issue-list" class="record-list"></div>
+            <select id="category-filter">
+              <option value="All">All Categories</option>
+              <option value="Water">Water</option>
+              <option value="Energy">Energy</option>
+              <option value="Transport">Transport</option>
+              <option value="Environment">Environment</option>
+            </select>
 
-      </section>
-
-      <!-- EVIDENCE -->
-
-      <section id="evidence" class="section">
-
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">SOURCE INTELLIGENCE</p>
-            <h2>Evidence Registry</h2>
-            <p>Evidence completeness and declared verification status.</p>
+            <select id="status-filter">
+              <option value="All">All Statuses</option>
+              <option value="Verified">Verified</option>
+              <option value="Unverified">Unverified</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Demonstration only">Demonstration only</option>
+            </select>
           </div>
-        </div>
 
-        <div id="evidence-summary" class="summary-grid panel"></div>
+          <div id="research-results"></div>
+        </section>
 
-      </section>
-
-      <!-- ANALYSIS -->
-
-      <section id="analysis" class="section">
-
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">DATA QUALITY</p>
-            <h2>Intelligence & Analysis</h2>
-            <p>Automated dataset quality indicators and warnings.</p>
+        <section class="panel" id="evidence">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SOURCE QUALITY</p>
+              <h2>Evidence Registry</h2>
+            </div>
           </div>
-        </div>
 
-        <div id="analysis-summary" class="panel"></div>
+          <div id="evidence-results"></div>
+        </section>
 
-      </section>
-
-      <!-- GEOGRAPHIC INTELLIGENCE -->
-
-      <section id="geography" class="section">
-
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">GEOSPATIAL RESEARCH</p>
-            <h2>Geographic Intelligence</h2>
-            <p>Spatial visualization of records with valid coordinates.</p>
+        <section class="panel" id="analysis">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DATA INTELLIGENCE</p>
+              <h2>Analysis</h2>
+            </div>
           </div>
-        </div>
 
-        <div id="map-summary" class="panel"></div>
+          <div id="analysis-results"></div>
 
-        <div class="panel map-panel">
+          <canvas id="analysis-chart"></canvas>
+        </section>
+
+        <section class="panel" id="geography">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">GEOSPATIAL INTELLIGENCE</p>
+              <h2>Geographic Intelligence</h2>
+            </div>
+          </div>
+
+          <div class="map-information">
+            <span>Mapped records</span>
+            <strong id="map-record-count">0</strong>
+          </div>
+
           <div id="janus-map"></div>
-        </div>
 
-      </section>
+          <p class="muted map-note">
+            Only records with valid geographic coordinates appear on this map.
+            Demonstration records are fictional and must not be treated as
+            real-world infrastructure observations.
+          </p>
+        </section>
 
-      <footer class="footer">
+        <footer class="footer">
+          JANUS Infrastructure Intelligence Platform
+          <span>Alpha 1.0 · Research Prototype</span>
+        </footer>
 
-        <strong>JANUS</strong>
-
-        <p>
-          Infrastructure Intelligence & Resilience Platform
-        </p>
-
-        <p>
-          Research prototype · Version 1.0.0
-        </p>
-
-        <p>
-          OpenStreetMap contributors provide map data.
-        </p>
-
-      </footer>
-
-    </main>
-
+      </main>
+    </div>
   </div>
 
-  <!-- JANUS MODULES: LOAD IN DEPENDENCY ORDER -->
+  <!-- JANUS configuration and engines -->
+  <script src="config.js?v=15"></script>
+  <script src="evidence.js?v=15"></script>
+  <script src="analysis.js?v=15"></script>
+  <script src="records.js?v=15"></script>
+  <script src="map.js?v=15"></script>
 
-  <script src="config.js?v=14"></script>
-  <script src="evidence.js?v=14"></script>
-  <script src="analysis.js?v=14"></script>
-  <script src="records.js?v=14"></script>
-  <script src="map.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <!-- Main application -->
+  <script src="app.js?v=15"></script>
 
 </body>
 </html>
