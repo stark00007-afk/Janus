@@ -1,0 +1,46 @@
+
+{
+  "project": "JANUS",
+  "version": "0.2",
+  "records": [
+    {
+      "id": "JANUS-001",
+      "category": "Water",
+      "title": "Example water supply interruption",
+      "description": "An illustrative record showing how a water supply issue can be documented.",
+      "location": "Example District A (fictional)",
+      "date": "2026-11-29",
+      "source": "Demonstration record",
+      "source_url": null,
+      "verification": "Demonstration only",
+      "priority": "Not assessed",
+      "is_demo": true
+    },
+    {
+      "id": "JANUS-002",
+      "category": "Water",
+      "title": "Example water infrastructure concern",
+      "description": "An illustrative record for testing infrastructure issue classification.",
+      "location": "Example District B (fictional)",
+      "date": "2026-11-29",
+      "source": "Demonstration record",
+      "source_url": null,
+      "verification": "Demonstration only",
+      "priority": "Not assessed",
+      "is_demo": true
+    },
+    {
+      "id": "JANUS-003",
+      "category": "Environment",
+      "title": "Example environmental observation",
+      "description": "An illustrative record for testing category filtering.",
+      "location": "Example District C (fictional)",
+      "date": "2026-11-29",
+      "source": "Demonstration record",
+      "source_url": null,
+      "verification": "Demonstration only",
+      "priority": "Not assessed",
+      "is_demo": true
+    }
+  ]
+}
