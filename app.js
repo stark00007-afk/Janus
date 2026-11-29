@@ -2,95 +2,70 @@
 (() => {
   "use strict";
 
-  // JANUS module access: these modules use top-level const declarations,
-  // so they are not necessarily available as window properties.
-  const config = window.JANUS_Config;
-
-  const evidence =
-    typeof JANUS_Evidence !== "undefined"
-      ? JANUS_Evidence
-      : window.JANUS_Evidence;
-
-  const analysis =
-    typeof JANUS_Analysis !== "undefined"
-      ? JANUS_Analysis
-      : window.JANUS_Analysis;
-
-  const records =
-    typeof JANUS_Records !== "undefined"
-      ? JANUS_Records
-      : window.JANUS_Records;
-
-  const map =
-    typeof JANUS_Map !== "undefined"
-      ? JANUS_Map
-      : window.JANUS_Map;
-
   const $ = id => document.getElementById(id);
+
+  const config = window.JANUS_Config;
+  const evidence = window.JANUS_Evidence;
+  const analysis = window.JANUS_Analysis;
+  const records = window.JANUS_Records;
+  const geo = window.JANUS_Map;
+
+  let allRecords = [];
+  let categoryChart = null;
+  let verificationChart = null;
 
   function show(id, message) {
     const element = $(id);
     if (element) element.textContent = message;
   }
 
-  function makeStatCard(label, value) {
-    const card = document.createElement("article");
-    card.className = "stat-card";
-
-    const heading = document.createElement("h3");
-    heading.textContent = label;
-
-    const number = document.createElement("p");
-    number.textContent = String(value);
-
-    card.append(heading, number);
-    return card;
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
   }
+
+  // =========================================
+  // DASHBOARD STATISTICS
+  // =========================================
 
   function renderStats(data) {
     const container = $("stats");
     if (!container) return;
 
-    const recordSummary = records.getSummary(data);
     const evidenceSummary = evidence.getSummary(data);
-    const mapSummary = map.getSummary(data);
-
+    const mapSummary = geo.getSummary(data);
     const categories = new Set(
-      data.map(record => record.category).filter(Boolean)
+      data.map(r => r.category).filter(Boolean)
     ).size;
 
-    container.replaceChildren();
-
-    [
-      ["Total Records", recordSummary.total],
+    const values = [
+      ["Total Records", data.length],
       ["Categories", categories],
       ["Verified Records", evidenceSummary.verified],
       ["Mapped Records", mapSummary.mappedRecords]
-    ].forEach(([label, value]) => {
-      container.append(makeStatCard(label, value));
+    ];
+
+    container.replaceChildren();
+
+    values.forEach(([label, value]) => {
+      const card = createElement("article", "stat-card");
+      card.append(
+        createElement("h3", "", label),
+        createElement("p", "", value)
+      );
+      container.append(card);
     });
   }
 
-  let categoryChart = null;
-  let verificationChart = null;
+  // =========================================
+  // CHARTS
+  // =========================================
 
   function renderCharts(data) {
-    const categoryCanvas = $("categoryChart");
-    const verificationCanvas = $("verificationChart");
-
     if (typeof Chart === "undefined") {
-      if (categoryCanvas) {
-        categoryCanvas.insertAdjacentHTML(
-          "afterend",
-          '<p class="chart-error">Chart library unavailable. Check your internet connection and reload.</p>'
-        );
-      }
-      if (verificationCanvas) {
-        verificationCanvas.insertAdjacentHTML(
-          "afterend",
-          '<p class="chart-error">Chart library unavailable. Check your internet connection and reload.</p>'
-        );
-      }
+      show("record-summary", "Chart library unavailable.");
       return;
     }
 
@@ -98,33 +73,22 @@
 
     data.forEach(record => {
       const category = record.category || "Uncategorized";
-      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+      categoryCounts[category] =
+        (categoryCounts[category] || 0) + 1;
     });
 
-    // Demonstration records are deliberately kept separate.
+    const distribution = evidence.getSummary(data);
+
     const statusCounts = {
-      "Verified": 0,
-      "Under Review": 0,
-      "Unverified": 0,
-      "Rejected": 0,
-      "Demonstration only": 0
+      "Verified": distribution.verified,
+      "Under Review": distribution.underReview,
+      "Unverified": distribution.unverified,
+      "Rejected": distribution.rejected,
+      "Demonstration": distribution.demonstration
     };
 
-    data.forEach(record => {
-      if (record.is_demo === true ||
-          record.verification === "Demonstration only") {
-        statusCounts["Demonstration only"]++;
-        return;
-      }
-
-      const status = record.verification || "Unverified";
-
-      if (Object.prototype.hasOwnProperty.call(statusCounts, status)) {
-        statusCounts[status]++;
-      } else {
-        statusCounts["Unverified"]++;
-      }
-    });
+    const categoryCanvas = $("categoryChart");
+    const statusCanvas = $("verificationChart");
 
     if (categoryCanvas) {
       if (categoryChart) categoryChart.destroy();
@@ -151,20 +115,17 @@
           plugins: {
             legend: {
               position: "bottom",
-              labels: {
-                color: "#a5b6cc",
-                padding: 15
-              }
+              labels: { color: "#a5b6cc" }
             }
           }
         }
       });
     }
 
-    if (verificationCanvas) {
+    if (statusCanvas) {
       if (verificationChart) verificationChart.destroy();
 
-      verificationChart = new Chart(verificationCanvas, {
+      verificationChart = new Chart(statusCanvas, {
         type: "bar",
         data: {
           labels: Object.keys(statusCounts),
@@ -178,7 +139,7 @@
               "#e47777",
               "#9b8cff"
             ],
-            borderRadius: 6
+            borderRadius: 5
           }]
         },
         options: {
@@ -194,9 +155,6 @@
               ticks: {
                 color: "#a5b6cc",
                 precision: 0
-              },
-              grid: {
-                color: "#263b5544"
               }
             }
           },
@@ -208,14 +166,22 @@
     }
   }
 
+  // =========================================
+  // EVIDENCE REGISTRY
+  // =========================================
+
   function renderEvidence(data) {
     const summary = evidence.getSummary(data);
 
     show(
       "evidence-summary",
-      `Verified: ${summary.verified} | Under Review: ${summary.underReview} | Unverified: ${summary.unverified} | Rejected: ${summary.rejected} | Demonstration only: ${summary.demonstration}`
+      `Total: ${summary.total} | Verified: ${summary.verified} | Under review: ${summary.underReview} | Unverified: ${summary.unverified} | Rejected: ${summary.rejected} | Demonstration: ${summary.demonstration}`
     );
   }
+
+  // =========================================
+  // DATA QUALITY
+  // =========================================
 
   function renderAnalysis(data) {
     const result = analysis.analyze(data);
@@ -225,117 +191,179 @@
 
     container.replaceChildren();
 
-    const completeness = result.evidence
-      ? result.evidence.completenessAverage
-      : 0;
+    const completeness = createElement(
+      "p",
+      "",
+      `Average evidence-field completeness: ${result.evidence.completenessAverage}%`
+    );
 
-    const description = document.createElement("p");
-    description.textContent =
-      `Records analysed: ${result.dataset.totalRecords}. Evidence-field completeness: ${completeness}%.`;
+    const total = createElement(
+      "p",
+      "",
+      `Records analysed: ${result.dataset.totalRecords}`
+    );
 
-    container.append(description);
+    const warningHeading = createElement(
+      "h3",
+      "",
+      `Quality warnings: ${result.quality.warningCount}`
+    );
 
-    const heading = document.createElement("h3");
-    heading.textContent = "Data quality warnings";
-    container.append(heading);
+    container.append(completeness, total, warningHeading);
 
-    const warnings = result.quality.warnings || [];
-
-    if (warnings.length === 0) {
-      const message = document.createElement("p");
-      message.textContent = "No quality warnings detected.";
-      container.append(message);
+    if (result.quality.warnings.length === 0) {
+      container.append(
+        createElement("p", "", "No quality warnings detected.")
+      );
     } else {
-      warnings.forEach(warning => {
-        const item = document.createElement("p");
-
-        if (typeof warning === "string") {
-          item.textContent = warning;
-        } else {
-          const details = Array.isArray(warning.details)
-            ? warning.details.join(", ")
-            : "";
-
-          item.textContent =
-            `${warning.recordId || "Record"} — ${warning.issue || "Warning"}: ${details}`;
-        }
-
+      result.quality.warnings.forEach(warning => {
+        const item = createElement(
+          "p",
+          "quality-warning",
+          `${warning.recordId} — ${warning.issue}: ${warning.details.join(", ")}`
+        );
         container.append(item);
       });
     }
 
-    const note = document.createElement("p");
-    note.textContent =
-      "Completeness measures available information, not factual accuracy. Demonstration records are not real-world evidence.";
-    container.append(note);
+    container.append(
+      createElement(
+        "p",
+        "quality-note",
+        "Completeness is not proof of factual accuracy. Demonstration records are not real-world evidence."
+      )
+    );
   }
 
-  function renderRecords(data) {
+  // =========================================
+  // RESEARCH EXPLORER
+  // =========================================
+
+  function createExplorerControls(container) {
+    const controls = createElement("div", "explorer-controls");
+
+    const search = document.createElement("input");
+    search.type = "search";
+    search.placeholder = "Search records, locations, categories...";
+    search.setAttribute("aria-label", "Search research records");
+
+    const category = document.createElement("select");
+    category.setAttribute("aria-label", "Filter by category");
+
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All categories";
+    category.append(allOption);
+
+    [...new Set(allRecords.map(r => r.category).filter(Boolean))]
+      .sort()
+      .forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        category.append(option);
+      });
+
+    controls.append(search, category);
+
+    const list = $("issue-list");
+    container.insertBefore(controls, list);
+
+    function update() {
+      let filtered = records.search(allRecords, search.value);
+      filtered = records.filterByCategory(filtered, category.value);
+      renderRecordCards(filtered);
+    }
+
+    search.addEventListener("input", update);
+    category.addEventListener("change", update);
+  }
+
+  function renderRecordCards(data) {
     const container = $("issue-list");
     if (!container) return;
 
     container.replaceChildren();
 
-    show("record-summary", `${data.length} records loaded`);
+    show("record-summary", `${data.length} records found`);
 
-    if (data.length === 0) {
-      container.textContent = "No records are currently available.";
+    if (!data.length) {
+      container.append(
+        createElement("p", "", "No matching research records.")
+      );
       return;
     }
 
     data.forEach(record => {
-      const card = document.createElement("article");
-      card.className = "issue-card";
+      const card = createElement("article", "issue-card");
 
-      const title = document.createElement("h3");
-      title.textContent = record.title || "Untitled record";
+      card.append(
+        createElement("h3", "", record.title || "Untitled record"),
+        createElement(
+          "p",
+          "",
+          record.description || "No description provided."
+        ),
+        createElement(
+          "p",
+          "",
+          `Category: ${record.category || "Unspecified"}`
+        ),
+        createElement(
+          "p",
+          "",
+          `Location: ${record.location || "Not provided"}`
+        ),
+        createElement(
+          "p",
+          "",
+          `Evidence: ${evidence.getEvidenceStatus(record)}`
+        ),
+        createElement(
+          "p",
+          "",
+          `Date: ${record.date || "Not provided"}`
+        ),
+        createElement("small", "", record.id || "No record ID")
+      );
 
-      const description = document.createElement("p");
-      description.textContent =
-        record.description || "No description provided.";
-
-      const category = document.createElement("p");
-      category.textContent =
-        `Category: ${record.category || "Not specified"}`;
-
-      const location = document.createElement("p");
-      location.textContent =
-        `Location: ${record.location || "Not provided"}`;
-
-      const status = document.createElement("p");
-      status.textContent =
-        `Evidence status: ${record.is_demo === true
-          ? "Demonstration only"
-          : (record.verification || "Unverified")}`;
-
-      const date = document.createElement("p");
-      date.textContent = `Date: ${record.date || "Not provided"}`;
-
-      const id = document.createElement("small");
-      id.textContent = record.id || "No record ID";
-
-      card.append(title, description, category, location, status, date, id);
       container.append(card);
     });
   }
 
-  function renderMapSummary(data) {
-    const summary = map.getSummary(data);
+  function renderExplorer(data) {
+    const panel = $("issue-list")?.parentElement;
+    if (!panel) return;
+
+    createExplorerControls(panel);
+    renderRecordCards(data);
+  }
+
+  // =========================================
+  // GEOGRAPHIC INTELLIGENCE
+  // =========================================
+
+  function renderGeography(data) {
+    const summary = geo.getSummary(data);
 
     show(
       "map-summary",
       `Records with coordinates: ${summary.mappedRecords} | Records without coordinates: ${summary.unmappedRecords}`
     );
+
+    geo.initialize(data);
   }
+
+  // =========================================
+  // APPLICATION STARTUP
+  // =========================================
 
   async function start() {
     show("record-summary", "Connecting to JANUS dataset...");
 
     try {
-      if (!config || !evidence || !analysis || !records || !map) {
-        throw new Error(
-          "A JANUS module did not load. Check the script filenames in index.html."
-        );
+      if (!config || !evidence || !analysis || !records || !geo) {
+        throw new Error("One or more JANUS modules failed to load.");
       }
 
       const response = await fetch(config.dataset.url, {
@@ -343,44 +371,44 @@
       });
 
       if (!response.ok) {
-        throw new Error(
-          `Dataset request failed (${response.status}). Check data/issues.json.`
-        );
+        throw new Error(`Dataset request failed: ${response.status}`);
       }
 
       const dataset = await response.json();
 
-      // Current JANUS dataset format: { project, version, records: [...] }
-      const data = Array.isArray(dataset)
+      allRecords = Array.isArray(dataset)
         ? dataset
         : dataset.records;
 
-      if (!Array.isArray(data)) {
-        throw new Error(
-          "Dataset format error: expected an array or an object containing a records array."
-        );
+      if (!Array.isArray(allRecords)) {
+        throw new Error("Invalid dataset format.");
       }
 
-      renderStats(data);
-      renderCharts(data);
-      renderEvidence(data);
-      renderAnalysis(data);
-      renderRecords(data);
-      renderMapSummary(data);
+      renderStats(allRecords);
+      renderCharts(allRecords);
+      renderEvidence(allRecords);
+      renderAnalysis(allRecords);
+      renderExplorer(allRecords);
+      renderGeography(allRecords);
 
       console.log(
-        `${config.appName} loaded successfully: ${data.length} records.`
+        `JANUS ${config.version} initialized with ${allRecords.length} records.`
       );
 
     } catch (error) {
-      console.error("JANUS startup error:", error);
+      console.error("JANUS startup failure:", error);
 
       show("record-summary", `JANUS error: ${error.message}`);
-      show("evidence-summary", "Evidence information could not be loaded.");
-      show("analysis-summary", "Analysis could not be completed.");
-      show("map-summary", "Geographic information could not be loaded.");
+      show("evidence-summary", "Evidence unavailable.");
+      show("analysis-summary", "Analysis unavailable.");
+      show("map-summary", "Geographic engine unavailable.");
     }
   }
 
-  start();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+
 })();
