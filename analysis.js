@@ -2,9 +2,6 @@
 /*
  * JANUS Analysis Engine
  * Version 1.0.0
- *
- * Dataset analysis, quality assessment and research intelligence.
- * Statistical completeness is not proof of factual accuracy.
  */
 
 window.JANUS_Analysis = (() => {
@@ -16,11 +13,8 @@ window.JANUS_Analysis = (() => {
     const result = {};
 
     records.forEach(record => {
-
       const value = record[field] || "Unspecified";
-
       result[value] = (result[value] || 0) + 1;
-
     });
 
     return result;
@@ -28,46 +22,21 @@ window.JANUS_Analysis = (() => {
 
   function getCompleteness(records) {
 
-    if (!records.length || !Evidence) {
-      return 0;
-    }
+    if (!records.length || !Evidence) return 0;
 
-    const summary = Evidence.getSummary(records);
-
-    return summary.completenessAverage;
+    return Evidence.getSummary(records).completenessAverage;
   }
 
   function analyzeDataset(records = []) {
 
-    const safeRecords = Array.isArray(records)
-      ? records
-      : [];
+    const safeRecords = Array.isArray(records) ? records : [];
 
     const totalRecords = safeRecords.length;
 
-    const evidence = Evidence
-      ? Evidence.getSummary(safeRecords)
-      : {
-          totalRecords,
-          completenessAverage: 0,
-          sourceCoverage: 0,
-          verifiedRecords: 0,
-          demonstrationRecords: 0,
-          incompleteRecords: totalRecords,
-          records: []
-        };
+    const evidence = Evidence.getSummary(safeRecords);
 
-    const categories = countBy(
-      safeRecords,
-      "category"
-    );
-
-    const verification = countBy(
-      safeRecords,
-      "verification"
-    );
-
-    const qualityWarnings = [];
+    const categories = countBy(safeRecords, "category");
+    const verification = countBy(safeRecords, "verification");
 
     const missingSource = safeRecords.filter(
       record => !record.source_url
@@ -87,62 +56,54 @@ window.JANUS_Analysis = (() => {
         record.verification === "Demonstration only"
     ).length;
 
-    if (missingSource > 0) {
+    const warnings = [];
 
-      qualityWarnings.push({
+    if (missingSource > 0) {
+      warnings.push({
         title: "Source information incomplete",
         details: [
           `${missingSource} record(s) have no source URL.`,
           "Add traceable references before relying on these records."
         ]
       });
-
     }
 
     if (missingLocation > 0) {
-
-      qualityWarnings.push({
+      warnings.push({
         title: "Location information incomplete",
         details: [
           `${missingLocation} record(s) have no location information.`
         ]
       });
-
     }
 
     if (missingDates > 0) {
-
-      qualityWarnings.push({
+      warnings.push({
         title: "Date information incomplete",
         details: [
           `${missingDates} record(s) have no recorded date.`
         ]
       });
-
     }
 
     if (demonstrationRecords > 0) {
-
-      qualityWarnings.push({
+      warnings.push({
         title: "Demonstration data detected",
         details: [
-          `${demonstrationRecords} record(s) are marked as fictional demonstrations.`,
-          "Demonstration records must not be treated as real-world observations."
+          `${demonstrationRecords} record(s) are fictional demonstrations.`,
+          "Do not treat these as real-world observations."
         ]
       });
-
     }
 
     if (evidence.completenessAverage < 70 && totalRecords > 0) {
-
-      qualityWarnings.push({
+      warnings.push({
         title: "Low dataset completeness",
         details: [
-          "The dataset has a completeness score below 70%.",
-          "Review missing fields and improve source documentation."
+          "Dataset completeness is below 70%.",
+          "Review missing fields and source documentation."
         ]
       });
-
     }
 
     const mappedRecords = safeRecords.filter(record =>
@@ -155,7 +116,6 @@ window.JANUS_Analysis = (() => {
     ).length;
 
     return {
-
       dataset: {
         totalRecords,
         categories,
@@ -175,29 +135,22 @@ window.JANUS_Analysis = (() => {
 
       quality: {
         score: evidence.completenessAverage,
-        warnings: qualityWarnings,
-        warningCount: qualityWarnings.length,
+        warnings,
+        warningCount: warnings.length,
         missingSource,
         missingLocation,
         missingDates
       },
 
       generatedAt: new Date().toISOString()
-
     };
-
   }
 
   return Object.freeze({
-
     countBy,
-
     getCompleteness,
-
     analyzeDataset,
-
     analyze: analyzeDataset
-
   });
 
 })();
