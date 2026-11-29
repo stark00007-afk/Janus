@@ -1,6 +1,6 @@
  
 /*
- * JANUS Evidence Engine v1.0.0
+ * JANUS Evidence Engine v1.1.0
  * Evidence validation and verification intelligence.
  */
 
@@ -38,7 +38,7 @@ window.JANUS_Evidence = (() => {
         }
 
         if (record.is_demo === true) {
-            return "Demonstration";
+            return "Demonstration only";
         }
 
         const status = String(
@@ -59,7 +59,10 @@ window.JANUS_Evidence = (() => {
                 valid: false,
                 status: "Invalid",
                 warnings: ["Invalid record structure"],
-                completeness: 0
+                completeness: 0,
+                missingFields: [],
+                hasSourceUrl: false,
+                isDemo: false
             };
         }
 
@@ -73,7 +76,7 @@ window.JANUS_Evidence = (() => {
             "category"
         ];
 
-        let completed = 0;
+        const missingFields = [];
 
         requiredFields.forEach(field => {
 
@@ -84,16 +87,18 @@ window.JANUS_Evidence = (() => {
                 value !== null &&
                 String(value).trim() !== ""
             ) {
-                completed++;
-            } else {
-                warnings.push(
-                    "Missing field: " + field
-                );
+                return;
             }
+
+            missingFields.push(field);
+            warnings.push("Missing field: " + field);
 
         });
 
-        if (!isValidUrl(record.source_url)) {
+        const hasSourceUrl = isValidUrl(record.source_url);
+        const isDemo = record.is_demo === true;
+
+        if (!hasSourceUrl) {
             warnings.push("Invalid or missing source URL");
         }
 
@@ -104,76 +109,89 @@ window.JANUS_Evidence = (() => {
             warnings.push("Unknown verification status");
         }
 
+        if (isDemo) {
+            warnings.push(
+                "Fictional demonstration record; not a real observation."
+            );
+        }
+
         const completeness = Math.round(
-            (completed / requiredFields.length) * 100
+            (
+                requiredFields.length - missingFields.length
+            ) / requiredFields.length * 100
         );
 
         return {
-            valid: warnings.length === 0,
+            valid: missingFields.length === 0 && hasSourceUrl,
             status: getEvidenceStatus(record),
             warnings,
-            completeness
+            completeness,
+            missingFields,
+            hasSourceUrl,
+            isDemo
         };
     }
 
-    function getSummary(records) {
+    function getSummary(records = []) {
 
         if (!Array.isArray(records)) {
             records = [];
         }
 
-        const summary = {
-            total: records.length,
-            verified: 0,
-            unverified: 0,
-            underReview: 0,
-            rejected: 0,
-            demonstration: 0,
-            invalid: 0,
-            averageCompleteness: 0
-        };
+        const results = records.map(checkRecord);
 
-        let completenessTotal = 0;
+        const totalRecords = results.length;
 
-        records.forEach(record => {
+        const count = status =>
+            results.filter(item => item.status === status).length;
 
-            const result = checkRecord(record);
-
-            completenessTotal += result.completeness;
-
-            switch (result.status) {
-
-                case "Verified":
-                    summary.verified++;
-                    break;
-
-                case "Under Review":
-                    summary.underReview++;
-                    break;
-
-                case "Rejected":
-                    summary.rejected++;
-                    break;
-
-                case "Demonstration":
-                    summary.demonstration++;
-                    break;
-
-                default:
-                    summary.unverified++;
-            }
-
-            if (!result.valid) {
-                summary.invalid++;
-            }
-
-        });
-
-        summary.averageCompleteness = records.length
-            ? Math.round(completenessTotal / records.length)
+        const sourceCoverage = totalRecords
+            ? Math.round(
+                results.filter(item => item.hasSourceUrl).length /
+                totalRecords * 100
+            )
             : 0;
 
-        return summary;
+        const completenessAverage = totalRecords
+            ? Math.round(
+                results.reduce(
+                    (sum, item) => sum + item.completeness,
+                    0
+                ) / totalRecords
+            )
+            : 0;
+
+        return {
+            total: totalRecords,
+            totalRecords,
+
+            verified: count("Verified"),
+            verifiedRecords: count("Verified"),
+
+            unverified: count("Unverified"),
+            unverifiedRecords: count("Unverified"),
+
+            underReview: count("Under Review"),
+            underReviewRecords: count("Under Review"),
+
+            rejected: count("Rejected"),
+            rejectedRecords: count("Rejected"),
+
+            demonstration: count("Demonstration only"),
+            demonstrationRecords: count("Demonstration only"),
+
+            invalid: results.filter(item => !item.valid).length,
+
+            incompleteRecords: results.filter(
+                item => item.missingFields.length > 0
+            ).length,
+
+            averageCompleteness: completenessAverage,
+            completenessAverage,
+            sourceCoverage,
+
+            records: results
+        };
     }
 
     return Object.freeze({
@@ -181,6 +199,9 @@ window.JANUS_Evidence = (() => {
         isValidUrl,
         getEvidenceStatus,
         getSummary,
+        getRecordStatus: record => getEvidenceStatus(record),
+        getCompleteness: record => checkRecord(record).completeness,
+        getWarnings: record => checkRecord(record).warnings,
         validStatuses: VALID_STATUSES
     });
 
