@@ -2,16 +2,11 @@
 /*
  * JANUS Evidence Engine
  * Version 1.0.0
- *
- * Evaluates evidence completeness and record verification status.
- * Completeness does not establish factual accuracy.
  */
 
 window.JANUS_Evidence = (() => {
 
-  const CONFIG = window.JANUS_Config || {};
-
-  const STATUSES = CONFIG.evidence?.statuses || [
+  const STATUSES = [
     "Unverified",
     "Under Review",
     "Verified",
@@ -45,7 +40,6 @@ window.JANUS_Evidence = (() => {
       record.verification === "Demonstration only";
 
     const hasSource = hasValue(record.source);
-
     const hasSourceUrl = hasValue(record.source_url);
 
     const status = isDemo
@@ -66,11 +60,10 @@ window.JANUS_Evidence = (() => {
       isDemo
     };
 
-    const completedChecks = Object.values(checks)
-      .filter(Boolean).length;
+    const completed = Object.values(checks).filter(Boolean).length;
 
     const completeness = Math.round(
-      (completedChecks / Object.keys(checks).length) * 100
+      completed / Object.keys(checks).length * 100
     );
 
     const warnings = [];
@@ -84,13 +77,7 @@ window.JANUS_Evidence = (() => {
     }
 
     if (isDemo) {
-      warnings.push("This is a fictional demonstration record.");
-    }
-
-    if (status === "Verified" && !hasSourceUrl) {
-      warnings.push(
-        "Verification status requires review because no source URL is available."
-      );
+      warnings.push("Fictional demonstration record.");
     }
 
     return {
@@ -110,64 +97,48 @@ window.JANUS_Evidence = (() => {
   function getSummary(records = []) {
 
     const results = records.map(checkRecord);
-
     const totalRecords = results.length;
 
-    const countStatus = status =>
+    const count = status =>
       results.filter(item => item.status === status).length;
-
-    const completenessAverage = totalRecords
-      ? Math.round(
-          results.reduce(
-            (total, item) => total + item.completeness,
-            0
-          ) / totalRecords
-        )
-      : 0;
-
-    const sourceCoverage = totalRecords
-      ? Math.round(
-          results.filter(item => item.hasSourceUrl).length /
-          totalRecords * 100
-        )
-      : 0;
 
     return {
       totalRecords,
-      verifiedRecords: countStatus("Verified"),
-      unverifiedRecords: countStatus("Unverified"),
-      underReviewRecords: countStatus("Under Review"),
-      rejectedRecords: countStatus("Rejected"),
-      demonstrationRecords: countStatus("Demonstration only"),
+      verifiedRecords: count("Verified"),
+      unverifiedRecords: count("Unverified"),
+      underReviewRecords: count("Under Review"),
+      rejectedRecords: count("Rejected"),
+      demonstrationRecords: count("Demonstration only"),
 
       incompleteRecords: results.filter(
         item => !item.isComplete
       ).length,
 
-      completenessAverage,
-      sourceCoverage,
+      completenessAverage: totalRecords
+        ? Math.round(
+            results.reduce(
+              (sum, item) => sum + item.completeness, 0
+            ) / totalRecords
+          )
+        : 0,
+
+      sourceCoverage: totalRecords
+        ? Math.round(
+            results.filter(item => item.hasSourceUrl).length /
+            totalRecords * 100
+          )
+        : 0,
+
       records: results
     };
-  }
-
-  function getRecordStatus(record) {
-    return checkRecord(record).status;
-  }
-
-  function getCompleteness(record) {
-    return checkRecord(record).completeness;
-  }
-
-  function getWarnings(record) {
-    return checkRecord(record).warnings;
   }
 
   return Object.freeze({
     checkRecord,
     getSummary,
-    getRecordStatus,
-    getCompleteness,
-    getWarnings
+    getRecordStatus: record => checkRecord(record).status,
+    getCompleteness: record => checkRecord(record).completeness,
+    getWarnings: record => checkRecord(record).warnings
   });
 
 })();
